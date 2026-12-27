@@ -17,12 +17,15 @@ class SystemUpdateStatus {
     required this.error,
     required this.checkError,
     required this.checked,
+    this.title = '',
+    this.repository = '',
   });
 
   factory SystemUpdateStatus.fromJson(Map<String, Object?> json) {
     String s(String key) => json[key] is String ? json[key] as String : '';
     final progress = json['progress'];
     final checked = json['checked'];
+    final repository = s('repository');
     return SystemUpdateStatus(
       current: s('current'),
       latest: s('latest'),
@@ -34,6 +37,10 @@ class SystemUpdateStatus {
       error: s('error'),
       checkError: s('checkError'),
       checked: checked is num ? checked.toInt() : 0,
+      title: s('title'),
+      repository: repository.startsWith('https://github.com/')
+          ? repository
+          : '',
     );
   }
 
@@ -65,6 +72,13 @@ class SystemUpdateStatus {
 
   /// When GitHub last answered, in milliseconds since the epoch, 0 before.
   final int checked;
+
+  /// What the ROM calls itself, empty when it does not say. A ROM built from
+  /// this one for another device names itself here.
+  final String title;
+
+  /// The ROM's own source code on GitHub, empty when it does not say.
+  final String repository;
 
   /// A download or install runs: no check or second install until it ends.
   bool get busy =>

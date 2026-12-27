@@ -138,6 +138,28 @@ void main() {
       );
     }
 
+    test('a ROM that names itself shows its own title and source', () async {
+      rom['title'] = 'LineageOS for the Lenovo Smart Display';
+      rom['repository'] = 'https://github.com/someone/their-rom';
+      await manager.init();
+      final status = await commands.execute('getSystemUpdateStatus', const {});
+      final data = status.data! as Map;
+      expect(data['title'], 'LineageOS for the Lenovo Smart Display');
+      expect(data['repository'], 'https://github.com/someone/their-rom');
+      await manager.dispose();
+    });
+
+    test('a source that is not on GitHub is not shown', () async {
+      rom['repository'] = 'javascript:alert(1)';
+      await manager.init();
+      final status = await commands.execute('getSystemUpdateStatus', const {});
+      expect(
+        (status.data! as Map)['repository'],
+        'https://github.com/jxlarrea/lineageos-echo-kiosk-satellite',
+      );
+      await manager.dispose();
+    });
+
     test('check and install go through the same bridge', () async {
       await manager.init();
       await commands.execute('checkSystemUpdateNow', const {});

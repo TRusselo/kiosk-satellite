@@ -193,8 +193,8 @@ class SystemUpdateManager extends Manager {
     final m = manual.value;
     return {
       ...s.toJson(),
-      'title': _source?.title,
-      'repository': _source?.repository,
+      'title': s.title.isEmpty ? _source?.title : s.title,
+      'repository': s.repository.isEmpty ? _source?.repository : s.repository,
       'manualVersion': m?.version,
       'manualNotes': m?.notes,
       'manualUrl': m?.url,
